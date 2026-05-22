@@ -13,9 +13,7 @@ return new class extends Migration
     {
         Schema::create('subscriptions', function (Blueprint $table) {
             $table->id();
-            // Menghubungkan ke tabel users
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            // Menghubungkan ke tabel services
+            $table->foreignId('customer_id')->constrained()->cascadeOnDelete();
             $table->foreignId('service_id')->constrained()->cascadeOnDelete();
             $table->date('start_date');
             $table->date('end_date');

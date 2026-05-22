@@ -10,7 +10,7 @@ class SubscriptionController extends Controller
 {
     public function index()
     {
-        $subscriptions = Subscription::with(['user', 'service'])->get();
+        $subscriptions = Subscription::with(['customer', 'service'])->get();
         
         return response()->json([
             'success' => true,
@@ -21,19 +21,20 @@ class SubscriptionController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'service_id' => 'required|exists:services,id',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
+        $validated = $request->validate([
+            'customer_id' => 'required|exists:customers,id',
+            'service_id'  => 'required|exists:services,id',
+            'start_date'  => 'required|date',
+            'end_date'    => 'required|date|after_or_equal:start_date',
+            'is_active'   => 'boolean',
         ]);
 
         $subscription = Subscription::create([
-            'user_id' => $request->user_id,
-            'service_id' => $request->service_id,
-            'start_date' => $request->start_date,
-            'end_date' => $request->end_date,
-            'is_active' => $request->is_active ?? true,
+            'customer_id' => $validated['customer_id'],
+            'service_id'  => $validated['service_id'],
+            'start_date'  => $validated['start_date'],
+            'end_date'    => $validated['end_date'],
+            'is_active'   => $request->boolean('is_active', true),
         ]);
 
         return response()->json([
@@ -47,21 +48,21 @@ class SubscriptionController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data' => $subscription->load(['user', 'service'])
+            'data' => $subscription->load(['customer', 'service'])
         ]);
     }
 
     public function update(Request $request, Subscription $subscription)
     {
-        $request->validate([
-            'user_id' => 'sometimes|exists:users,id',
-            'service_id' => 'sometimes|exists:services,id',
-            'start_date' => 'sometimes|date',
-            'end_date' => 'sometimes|date|after_or_equal:start_date',
-            'is_active' => 'sometimes|boolean',
+        $validated = $request->validate([
+            'customer_id' => 'sometimes|exists:customers,id',
+            'service_id'  => 'sometimes|exists:services,id',
+            'start_date'  => 'sometimes|date',
+            'end_date'    => 'sometimes|date|after_or_equal:start_date',
+            'is_active'   => 'sometimes|boolean',
         ]);
 
-        $subscription->update($request->all());
+        $subscription->update($validated);
 
         return response()->json([
             'success' => true,
@@ -77,28 +78,6 @@ class SubscriptionController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Subscription deleted successfully'
-        ]);
-    }
-
-    public function activate(Subscription $subscription)
-    {
-        $subscription->update(['is_active' => true]);
-        
-        return response()->json([
-            'success' => true,
-            'message' => 'Subscription activated successfully',
-            'data' => $subscription
-        ]);
-    }
-
-    public function deactivate(Subscription $subscription)
-    {
-        $subscription->update(['is_active' => false]);
-        
-        return response()->json([
-            'success' => true,
-            'message' => 'Subscription deactivated successfully',
-            'data' => $subscription
         ]);
     }
 }

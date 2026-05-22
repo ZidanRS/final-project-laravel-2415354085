@@ -8,17 +8,20 @@ use Illuminate\Database\Eloquent\Model;
 class Subscription extends Model
 {
     use HasFactory;
+
     protected $fillable = [
-        'user_id',
+        'customer_id',
         'service_id',
         'start_date',
         'end_date',
         'is_active',
     ];
-    public function user()
+
+    public function customer()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Customer::class);
     }
+
     public function service()
     {
         return $this->belongsTo(Service::class);
